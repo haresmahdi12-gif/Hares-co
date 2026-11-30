@@ -183,6 +183,7 @@ private fun AppRoot(viewModel: LedgerViewModel) {
     val currentLanguage by viewModel.currentLanguage.collectAsStateWithLifecycle()
     val strings by viewModel.strings.collectAsStateWithLifecycle()
     val staffUserCount by viewModel.staffUserCount.collectAsStateWithLifecycle()
+    val mainAdminCount by viewModel.mainAdminCount.collectAsStateWithLifecycle()
     val loggedInStaff by viewModel.loggedInStaff.collectAsStateWithLifecycle()
     val authError by viewModel.authError.collectAsStateWithLifecycle()
     val isAuthBusy by viewModel.isAuthBusy.collectAsStateWithLifecycle()
@@ -198,7 +199,7 @@ private fun AppRoot(viewModel: LedgerViewModel) {
             PurpleSplashScreen()
         }
 
-        staffUserCount < 0 -> {
+        staffUserCount < 0 || mainAdminCount < 0 -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -206,7 +207,7 @@ private fun AppRoot(viewModel: LedgerViewModel) {
 
         loggedInStaff == null -> {
             AuthScreen(
-                isFirstSetup = staffUserCount == 0,
+                isFirstSetup = mainAdminCount == 0,
                 currentLanguage = currentLanguage,
                 strings = strings,
                 isBusy = isAuthBusy,
@@ -214,7 +215,8 @@ private fun AppRoot(viewModel: LedgerViewModel) {
                 onLanguageSelected = viewModel::setLanguage,
                 onClearError = viewModel::clearAuthError,
                 onLogin = viewModel::loginStaff,
-                onSetupMainAdmin = viewModel::setupMainAdmin
+                onSetupMainAdmin = viewModel::setupMainAdmin,
+                onRegisterAccount = viewModel::registerPublicAccount
             )
         }
 

@@ -100,6 +100,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     val staffUserCount: StateFlow<Int> = authRepo.observeUserCount()
         .stateIn(viewModelScope, SharingStarted.Eagerly, -1)
 
+    val mainAdminCount: StateFlow<Int> = authRepo.observeMainAdminCount()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, -1)
+
     private val _loggedInStaff = MutableStateFlow<StaffUser?>(null)
     val loggedInStaff: StateFlow<StaffUser?> = _loggedInStaff.asStateFlow()
 
@@ -245,6 +248,35 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
             _isAuthBusy.value = true
             _authError.value = null
             when (val res = authRepo.setupMainAdmin(username, displayName, password)) {
+                is AuthResult.Success -> {
+                    _loggedInStaff.value = res.user
+                    prefs.edit().putString("logged_staff_id", res.user.id).apply()
+                }
+                is AuthResult.Error -> _authError.value = res.code
+            }
+            _isAuthBusy.value = false
+        }
+    }
+
+    fun registerPublicAccount(
+        username: String,
+        displayName: String,
+        workspaceName: String,
+        password: String,
+        confirmPassword: String
+    ) {
+        viewModelScope.launch {
+            _isAuthBusy.value = true
+            _authError.value = null
+            when (
+                val res = authRepo.registerPublicAccount(
+                    rawUsername = username,
+                    rawDisplayName = displayName,
+                    rawWorkspaceName = workspaceName,
+                    rawPassword = password,
+                    confirmPassword = confirmPassword
+                )
+            ) {
                 is AuthResult.Success -> {
                     _loggedInStaff.value = res.user
                     prefs.edit().putString("logged_staff_id", res.user.id).apply()

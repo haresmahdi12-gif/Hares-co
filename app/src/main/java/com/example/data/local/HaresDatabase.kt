@@ -175,6 +175,12 @@ interface StaffUserDao {
     @Query("SELECT COUNT(*) FROM staff_users")
     suspend fun getUserCount(): Int
 
+    @Query("SELECT COUNT(*) FROM staff_users WHERE role = 'MAIN_ADMIN'")
+    fun observeMainAdminCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM staff_users WHERE role = 'MAIN_ADMIN'")
+    suspend fun getMainAdminCount(): Int
+
     @Query("SELECT * FROM staff_users ORDER BY createdAtMillis ASC")
     suspend fun getAllUsersOnce(): List<StaffUserEntity>
 

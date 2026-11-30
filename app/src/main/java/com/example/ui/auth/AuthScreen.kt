@@ -32,11 +32,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Visibility
@@ -51,6 +54,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +100,11 @@ private val LoginInputSurface = Color(0xFF1E2B45)
 private val LoginAccentCyan = Color(0xFF2AABEE)
 private val LoginAccentEmerald = Color(0xFF10B981)
 private val LoginSoftSlate = Color(0xFFB4C5DC)
+
+private enum class AuthPortalSection {
+    NEW_ACCOUNT,
+    STAFF_PORTAL
+}
 
 private fun DrawScope.drawIsometricPrism(
     center: Offset,
@@ -276,7 +286,9 @@ fun PurpleSplashScreen() {
 }
 
 /**
- * Sleek Telegram-inspired midnight-fintech Authentication Screen (username + password only).
+ * Sleek Telegram-inspired midnight-fintech Authentication Screen with:
+ * 1) Open self-registration ("New Account" + personal sign-in switch)
+ * 2) Dedicated Admin & Accountant portal for assigned staff & initial Main Admin setup.
  */
 @Composable
 fun AuthScreen(
@@ -288,19 +300,53 @@ fun AuthScreen(
     onLanguageSelected: (AppLanguage) -> Unit,
     onClearError: () -> Unit,
     onLogin: (username: String, password: String) -> Unit,
-    onSetupMainAdmin: (username: String, displayName: String, password: String) -> Unit
+    onSetupMainAdmin: (username: String, displayName: String, password: String) -> Unit,
+    onRegisterAccount: (
+        username: String,
+        displayName: String,
+        workspaceName: String,
+        password: String,
+        confirmPassword: String
+    ) -> Unit
 ) {
+    var activeSection by remember { mutableStateOf(AuthPortalSection.STAFF_PORTAL) }
+    var isCreateAccountMode by remember { mutableStateOf(true) }
+
     var username by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
+    var workspaceName by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
 
     val errorMessage = when (errorCode) {
         AuthErrorCode.EMPTY_FIELDS -> strings.loginErrorEmpty
         AuthErrorCode.INVALID_CREDENTIALS -> strings.loginErrorInvalid
         AuthErrorCode.USER_DISABLED -> strings.loginErrorDisabled
-        AuthErrorCode.ACCESS_DENIED -> strings.accessDeniedAdminsOnly
-        else -> null
+        AuthErrorCode.USERNAME_EXISTS -> strings.usernameExistsError
+        AuthErrorCode.PASSWORD_MISMATCH -> strings.passwordMismatchError
+        AuthErrorCode.ACCESS_DENIED,
+        AuthErrorCode.CANNOT_MODIFY_MAIN_ADMIN -> strings.accessDeniedAdminsOnly
+        null -> null
+    }
+
+    val isRegistrationForm = activeSection == AuthPortalSection.NEW_ACCOUNT && isCreateAccountMode
+    val isMainAdminSetupForm = activeSection == AuthPortalSection.STAFF_PORTAL && isFirstSetup
+
+    fun submitCurrentForm() {
+        if (isBusy) return
+        when {
+            isRegistrationForm -> onRegisterAccount(
+                username,
+                displayName,
+                workspaceName,
+                password,
+                confirmPassword
+            )
+            isMainAdminSetupForm -> onSetupMainAdmin(username, displayName, password)
+            else -> onLogin(username, password)
+        }
     }
 
     Box(
@@ -391,26 +437,26 @@ fun AuthScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             // Clean Circular Telegram-Fintech Badge + Brand Title
             Surface(
                 shape = CircleShape,
                 color = LoginAccentCyan.copy(alpha = 0.14f),
                 border = BorderStroke(1.5.dp, LoginAccentCyan.copy(alpha = 0.45f)),
-                modifier = Modifier.size(86.dp)
+                modifier = Modifier.size(80.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Surface(
                         shape = CircleShape,
                         color = LoginAccentCyan,
                         shadowElevation = 6.dp,
-                        modifier = Modifier.size(62.dp)
+                        modifier = Modifier.size(58.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = "H",
-                                fontSize = 30.sp,
+                                fontSize = 28.sp,
                                 fontWeight = FontWeight.Black,
                                 color = Color.White
                             )
@@ -419,7 +465,7 @@ fun AuthScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = strings.appBrand,
@@ -435,9 +481,9 @@ fun AuthScreen(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
-            // Sleek Elevated Login Card
+            // Sleek Elevated Auth Card
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = LoginCardSurface.copy(alpha = 0.94f),
@@ -445,43 +491,162 @@ fun AuthScreen(
                 shadowElevation = 10.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 440.dp)
+                    .widthIn(max = 460.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                        .padding(horizontal = 18.dp, vertical = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    // Two-Section Portal Switcher: (1) New Account vs (2) Admin & Accountant
+                    Surface(
+                        color = LoginInputSurface.copy(alpha = 0.9f),
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val newSelected = activeSection == AuthPortalSection.NEW_ACCOUNT
+                            Surface(
+                                color = if (newSelected) LoginAccentCyan else Color.Transparent,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        activeSection = AuthPortalSection.NEW_ACCOUNT
+                                        isCreateAccountMode = true
+                                        onClearError()
+                                    }
+                                    .testTag("auth_section_new_account")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp, vertical = 12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PersonAdd,
+                                        contentDescription = null,
+                                        tint = if (newSelected) Color.White else LoginSoftSlate,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = strings.authSectionCreateAccount,
+                                        color = if (newSelected) Color.White else LoginSoftSlate,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (newSelected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            val staffSelected = activeSection == AuthPortalSection.STAFF_PORTAL
+                            Surface(
+                                color = if (staffSelected) LoginAccentEmerald else Color.Transparent,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        activeSection = AuthPortalSection.STAFF_PORTAL
+                                        onClearError()
+                                    }
+                                    .testTag("auth_section_staff_portal")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp, vertical = 12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AdminPanelSettings,
+                                        contentDescription = null,
+                                        tint = if (staffSelected) Color.White else LoginSoftSlate,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = strings.authSectionStaffPortal,
+                                        color = if (staffSelected) Color.White else LoginSoftSlate,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (staffSelected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Active Section Header
+                    val headerIcon = when {
+                        isRegistrationForm -> Icons.Rounded.PersonAdd
+                        isMainAdminSetupForm -> Icons.Rounded.Shield
+                        activeSection == AuthPortalSection.STAFF_PORTAL -> Icons.Rounded.AdminPanelSettings
+                        else -> Icons.Rounded.Person
+                    }
+                    val headerAccent = if (activeSection == AuthPortalSection.NEW_ACCOUNT) {
+                        LoginAccentCyan
+                    } else {
+                        LoginAccentEmerald
+                    }
+                    val headerTitle = when {
+                        isRegistrationForm -> strings.registerAccountTitle
+                        activeSection == AuthPortalSection.NEW_ACCOUNT -> strings.loginTitle
+                        isFirstSetup -> strings.setupMainAdminTitle
+                        else -> strings.staffLoginTitle
+                    }
+                    val headerSubtitle = when {
+                        isRegistrationForm -> strings.registerAccountSubtitle
+                        activeSection == AuthPortalSection.NEW_ACCOUNT -> strings.registerAccountSubtitle
+                        isFirstSetup -> strings.setupMainAdminSubtitle
+                        else -> strings.staffLoginSubtitle
+                    }
+
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = LoginAccentEmerald.copy(alpha = 0.18f),
-                            modifier = Modifier.size(40.dp)
+                            color = headerAccent.copy(alpha = 0.18f),
+                            modifier = Modifier.size(42.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Shield,
+                                    imageVector = headerIcon,
                                     contentDescription = null,
-                                    tint = LoginAccentEmerald,
+                                    tint = headerAccent,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isFirstSetup) strings.setupMainAdminTitle else strings.loginTitle,
-                                style = MaterialTheme.typography.titleLarge,
+                                text = headerTitle,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = if (isFirstSetup) strings.setupMainAdminSubtitle else strings.loginNoEmailPhoneNote,
+                                text = headerSubtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = LoginSoftSlate
                             )
@@ -489,18 +654,18 @@ fun AuthScreen(
                     }
 
                     val fieldColors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = LoginAccentCyan,
+                        focusedBorderColor = headerAccent,
                         unfocusedBorderColor = Color.White.copy(alpha = 0.14f),
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
-                        focusedLabelColor = LoginAccentCyan,
+                        focusedLabelColor = headerAccent,
                         unfocusedLabelColor = LoginSoftSlate,
-                        cursorColor = LoginAccentCyan,
+                        cursorColor = headerAccent,
                         focusedContainerColor = LoginInputSurface,
                         unfocusedContainerColor = LoginInputSurface.copy(alpha = 0.78f)
                     )
 
-                    if (isFirstSetup) {
+                    if (isRegistrationForm || isMainAdminSetupForm) {
                         OutlinedTextField(
                             value = displayName,
                             onValueChange = {
@@ -509,7 +674,7 @@ fun AuthScreen(
                             },
                             label = { Text(strings.displayNameLabel) },
                             leadingIcon = {
-                                Icon(Icons.Rounded.Badge, contentDescription = null, tint = LoginAccentCyan)
+                                Icon(Icons.Rounded.Badge, contentDescription = null, tint = headerAccent)
                             },
                             singleLine = true,
                             colors = fieldColors,
@@ -517,7 +682,31 @@ fun AuthScreen(
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .testTag("setup_display_name_input")
+                                .testTag(
+                                    if (isRegistrationForm) "register_display_name_input"
+                                    else "setup_display_name_input"
+                                )
+                        )
+                    }
+
+                    if (isRegistrationForm) {
+                        OutlinedTextField(
+                            value = workspaceName,
+                            onValueChange = {
+                                workspaceName = it.take(80)
+                                onClearError()
+                            },
+                            label = { Text(strings.workspaceNameOptionalLabel) },
+                            leadingIcon = {
+                                Icon(Icons.Rounded.Business, contentDescription = null, tint = headerAccent)
+                            },
+                            singleLine = true,
+                            colors = fieldColors,
+                            shape = RoundedCornerShape(18.dp),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("register_workspace_name_input")
                         )
                     }
 
@@ -529,7 +718,7 @@ fun AuthScreen(
                         },
                         label = { Text(strings.usernameLabel) },
                         leadingIcon = {
-                            Icon(Icons.Rounded.Person, contentDescription = null, tint = LoginAccentCyan)
+                            Icon(Icons.Rounded.Person, contentDescription = null, tint = headerAccent)
                         },
                         singleLine = true,
                         colors = fieldColors,
@@ -551,12 +740,14 @@ fun AuthScreen(
                         },
                         label = { Text(strings.passwordLabel) },
                         leadingIcon = {
-                            Icon(Icons.Rounded.Key, contentDescription = null, tint = LoginAccentCyan)
+                            Icon(Icons.Rounded.Key, contentDescription = null, tint = headerAccent)
                         },
                         trailingIcon = {
                             IconButton(
                                 onClick = { passwordVisible = !passwordVisible },
-                                modifier = Modifier.testTag("toggle_password_visibility")
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("toggle_password_visibility")
                             ) {
                                 Icon(
                                     imageVector = if (passwordVisible) {
@@ -583,30 +774,78 @@ fun AuthScreen(
                         shape = RoundedCornerShape(18.dp),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done
+                            imeAction = if (isRegistrationForm) ImeAction.Next else ImeAction.Done
                         ),
                         keyboardActions = KeyboardActions(
-                            onDone = {
-                                if (!isBusy) {
-                                    if (isFirstSetup) {
-                                        onSetupMainAdmin(username, displayName, password)
-                                    } else {
-                                        onLogin(username, password)
-                                    }
-                                }
-                            }
+                            onDone = { if (!isRegistrationForm) submitCurrentForm() }
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("password_input")
                     )
 
+                    if (isRegistrationForm) {
+                        OutlinedTextField(
+                            value = confirmPassword,
+                            onValueChange = {
+                                confirmPassword = it
+                                onClearError()
+                            },
+                            label = { Text(strings.confirmPasswordLabel) },
+                            leadingIcon = {
+                                Icon(Icons.Rounded.Lock, contentDescription = null, tint = headerAccent)
+                            },
+                            trailingIcon = {
+                                IconButton(
+                                    onClick = { confirmPasswordVisible = !confirmPasswordVisible },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("toggle_confirm_password_visibility")
+                                ) {
+                                    Icon(
+                                        imageVector = if (confirmPasswordVisible) {
+                                            Icons.Rounded.VisibilityOff
+                                        } else {
+                                            Icons.Rounded.Visibility
+                                        },
+                                        contentDescription = if (confirmPasswordVisible) {
+                                            strings.hidePasswordDesc
+                                        } else {
+                                            strings.showPasswordDesc
+                                        },
+                                        tint = LoginSoftSlate
+                                    )
+                                }
+                            },
+                            singleLine = true,
+                            visualTransformation = if (confirmPasswordVisible) {
+                                VisualTransformation.None
+                            } else {
+                                PasswordVisualTransformation()
+                            },
+                            colors = fieldColors,
+                            shape = RoundedCornerShape(18.dp),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = { submitCurrentForm() }
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("confirm_password_input")
+                        )
+                    }
+
                     if (errorMessage != null) {
                         Surface(
                             color = Color(0xFFDC2626).copy(alpha = 0.22f),
                             border = BorderStroke(1.dp, Color(0xFFF87171).copy(alpha = 0.5f)),
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("auth_error_banner")
                         ) {
                             Text(
                                 text = errorMessage,
@@ -617,18 +856,18 @@ fun AuthScreen(
                         }
                     }
 
+                    val buttonLabel = when {
+                        isRegistrationForm -> strings.createAccountButton
+                        isMainAdminSetupForm -> strings.createMainAdminButton
+                        else -> strings.loginButton
+                    }
+
                     Button(
-                        onClick = {
-                            if (isFirstSetup) {
-                                onSetupMainAdmin(username, displayName, password)
-                            } else {
-                                onLogin(username, password)
-                            }
-                        },
+                        onClick = { submitCurrentForm() },
                         enabled = !isBusy,
                         shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = LoginAccentCyan,
+                            containerColor = headerAccent,
                             contentColor = Color.White
                         ),
                         modifier = Modifier
@@ -644,15 +883,39 @@ fun AuthScreen(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Rounded.Lock,
+                                imageVector = if (isRegistrationForm) Icons.Rounded.PersonAdd else Icons.Rounded.Lock,
                                 contentDescription = null,
                                 modifier = Modifier.size(19.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isFirstSetup) strings.createMainAdminButton else strings.loginButton,
+                                text = buttonLabel,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
+                    if (activeSection == AuthPortalSection.NEW_ACCOUNT) {
+                        TextButton(
+                            onClick = {
+                                isCreateAccountMode = !isCreateAccountMode
+                                onClearError()
+                            },
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .minimumInteractiveComponentSize()
+                                .testTag("auth_toggle_personal_mode")
+                        ) {
+                            Text(
+                                text = if (isCreateAccountMode) {
+                                    strings.personalLoginModeLabel
+                                } else {
+                                    strings.backToRegisterModeLabel
+                                },
+                                color = LoginAccentCyan,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -668,7 +931,7 @@ fun AuthScreen(
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 440.dp)
+                    .widthIn(max = 460.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -691,3 +954,4 @@ fun AuthScreen(
         }
     }
 }
+

@@ -25,7 +25,8 @@ enum class AuthErrorCode {
     USER_DISABLED,
     USERNAME_EXISTS,
     ACCESS_DENIED,
-    CANNOT_MODIFY_MAIN_ADMIN
+    CANNOT_MODIFY_MAIN_ADMIN,
+    PASSWORD_MISMATCH
 }
 
 class AuthUserRepository(
@@ -33,6 +34,8 @@ class AuthUserRepository(
     private val vaultFile: File? = null
 ) {
     fun observeUserCount(): Flow<Int> = staffUserDao.observeUserCount()
+
+    fun observeMainAdminCount(): Flow<Int> = staffUserDao.observeMainAdminCount()
 
     fun observeAllUsers(): Flow<List<StaffUser>> =
         staffUserDao.observeAllUsers().map { list -> list.map { it.toStaffUser() } }
@@ -81,14 +84,17 @@ class AuthUserRepository(
         rawDisplayName: String,
         rawPassword: String
     ): AuthResult {
-        val username = rawUsername.trim()
-        val displayName = rawDisplayName.trim().ifBlank { username }
+        val username = rawUsername.trim().take(64)
+        val displayName = rawDisplayName.trim().take(80).ifBlank { username }
         val password = rawPassword
         if (username.isBlank() || password.isBlank()) {
             return AuthResult.Error(AuthErrorCode.EMPTY_FIELDS)
         }
-        if (staffUserDao.getUserCount() > 0) {
+        if (staffUserDao.getMainAdminCount() > 0) {
             return AuthResult.Error(AuthErrorCode.ACCESS_DENIED)
+        }
+        if (staffUserDao.findByUsername(username) != null) {
+            return AuthResult.Error(AuthErrorCode.USERNAME_EXISTS)
         }
 
         val now = System.currentTimeMillis()
@@ -105,6 +111,48 @@ class AuthUserRepository(
             role = UserRole.MAIN_ADMIN.name,
             active = true,
             createdBy = "SYSTEM",
+            createdAtMillis = now,
+            updatedAtMillis = now
+        )
+        staffUserDao.upsert(entity)
+        syncVaultToDisk()
+        return AuthResult.Success(entity.toStaffUser())
+    }
+
+    suspend fun registerPublicAccount(
+        rawUsername: String,
+        rawDisplayName: String,
+        rawWorkspaceName: String,
+        rawPassword: String,
+        confirmPassword: String
+    ): AuthResult {
+        val username = rawUsername.trim().take(64)
+        val displayName = rawDisplayName.trim().take(80).ifBlank { username }
+        val workspaceName = rawWorkspaceName.trim().take(80).ifBlank { displayName }
+        if (username.isBlank() || rawPassword.isBlank() || confirmPassword.isBlank()) {
+            return AuthResult.Error(AuthErrorCode.EMPTY_FIELDS)
+        }
+        if (rawPassword != confirmPassword) {
+            return AuthResult.Error(AuthErrorCode.PASSWORD_MISMATCH)
+        }
+        if (staffUserDao.findByUsername(username) != null) {
+            return AuthResult.Error(AuthErrorCode.USERNAME_EXISTS)
+        }
+
+        val now = System.currentTimeMillis()
+        val salt = PasswordHasher.generateSalt()
+        val hash = PasswordHasher.hashPassword(rawPassword, salt)
+        val entity = StaffUserEntity(
+            id = "user_${UUID.randomUUID()}",
+            workspaceId = "ws_${UUID.randomUUID().toString().replace("-", "").take(12)}",
+            workspaceName = workspaceName,
+            username = username,
+            displayName = displayName,
+            passwordSalt = salt,
+            passwordHash = hash,
+            role = UserRole.CO_ADMIN.name,
+            active = true,
+            createdBy = "SELF",
             createdAtMillis = now,
             updatedAtMillis = now
         )

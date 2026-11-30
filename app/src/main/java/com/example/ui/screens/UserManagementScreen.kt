@@ -321,7 +321,7 @@ fun UserManagementScreen(
                         is AuthResult.Success -> showCreateDialog = false
                         is AuthResult.Error -> {
                             dialogError = when (result.code) {
-                                AuthErrorCode.USERNAME_EXISTS -> "${strings.usernameLabel}!"
+                                AuthErrorCode.USERNAME_EXISTS -> strings.usernameExistsError
                                 AuthErrorCode.EMPTY_FIELDS -> strings.loginErrorEmpty
                                 else -> strings.accessDeniedAdminsOnly
                             }

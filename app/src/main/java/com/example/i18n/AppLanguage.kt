@@ -238,7 +238,18 @@ data class AppStrings(
     val senderUnfilledAccountsTitle: String,
     val txLinkedPnlNote: String,
     val transactionsCountLabel: String,
-    val createWorkspaceAdminLabel: String
+    val createWorkspaceAdminLabel: String,
+    val authSectionCreateAccount: String,
+    val authSectionStaffPortal: String,
+    val registerAccountTitle: String,
+    val registerAccountSubtitle: String,
+    val createAccountButton: String,
+    val staffLoginTitle: String,
+    val staffLoginSubtitle: String,
+    val personalLoginModeLabel: String,
+    val backToRegisterModeLabel: String,
+    val usernameExistsError: String,
+    val workspaceNameOptionalLabel: String
 )
 
 fun formatTransactionEffectSentence(
@@ -477,7 +488,18 @@ object Localization {
         senderUnfilledAccountsTitle = "ئاماری ژمارە حسابە پڕنەبووەکانی",
         txLinkedPnlNote = "بەستراوە بە مامەڵە و فاکتۆرە تۆمارکراوەکانەوە",
         transactionsCountLabel = "مامەڵە",
-        createWorkspaceAdminLabel = "ئەدمین"
+        createWorkspaceAdminLabel = "ئەدمین",
+        authSectionCreateAccount = "هەژماری نوێ",
+        authSectionStaffPortal = "ئەدمین و ژمێریار",
+        registerAccountTitle = "دروستکردنی هەژماری نوێ",
+        registerAccountSubtitle = "هەرکەسێک دەتوانێت هەژماری سەربەخۆی خۆی دروست بکات (بێ ئیمەیڵ و ژمارە).",
+        createAccountButton = "دروستکردنی هەژمار",
+        staffLoginTitle = "چوونەژوورەوەی ئەدمین و ژمێریار",
+        staffLoginSubtitle = "تایبەت بەو کەسانەی لەلایەن ئەدمینەوە وەکوو ژمێریار یان ئەدمین ناسێندراون.",
+        personalLoginModeLabel = "هەژمارت هەیە؟ چوونەژوورەوە",
+        backToRegisterModeLabel = "دروستکردنی هەژماری نوێ",
+        usernameExistsError = "ئەم ناوی بەکارهێنەرە پێشتر تۆمار کراوە، ناوێکی تر هەڵبژێرە.",
+        workspaceNameOptionalLabel = "ناوی کار / کۆمپانیا (ئیختیاری)"
     )
 
     private fun persian() = AppStrings(
@@ -696,7 +718,18 @@ object Localization {
         senderUnfilledAccountsTitle = "آمار شماره‌حساب‌های تکمیل‌نشده",
         txLinkedPnlNote = "متصل به تراکنش‌ها و فاکتورهای ثبت‌شده",
         transactionsCountLabel = "تراکنش",
-        createWorkspaceAdminLabel = "ادمین"
+        createWorkspaceAdminLabel = "ادمین",
+        authSectionCreateAccount = "حساب جدید",
+        authSectionStaffPortal = "ادمین و حسابدار",
+        registerAccountTitle = "ساخت حساب کاربری جدید",
+        registerAccountSubtitle = "هر کسی می‌تواند حساب مستقل خود را بسازد (بدون ایمیل و شماره).",
+        createAccountButton = "ساخت حساب",
+        staffLoginTitle = "ورود ادمین و حسابدار",
+        staffLoginSubtitle = "ویژه کسانی که به‌عنوان ادمین یا حسابدار تعریف شده‌اند.",
+        personalLoginModeLabel = "حساب دارید؟ ورود",
+        backToRegisterModeLabel = "ساخت حساب جدید",
+        usernameExistsError = "این نام کاربری قبلاً ثبت شده است، نام دیگری انتخاب کنید.",
+        workspaceNameOptionalLabel = "نام کسب‌وکار / دفتر (اختیاری)"
     )
 
     private fun arabic() = AppStrings(
@@ -915,7 +948,18 @@ object Localization {
         senderUnfilledAccountsTitle = "الحسابات غير المكتملة لـ",
         txLinkedPnlNote = "مرتبط بالمعاملات والفواتير المسجلة",
         transactionsCountLabel = "معاملة",
-        createWorkspaceAdminLabel = "مشرف"
+        createWorkspaceAdminLabel = "مشرف",
+        authSectionCreateAccount = "حساب جديد",
+        authSectionStaffPortal = "المدير والمحاسب",
+        registerAccountTitle = "إنشاء حساب جديد",
+        registerAccountSubtitle = "يمكن لأي شخص إنشاء حسابه المستقل (بدون بريد أو رقم هاتف).",
+        createAccountButton = "إنشاء الحساب",
+        staffLoginTitle = "دخول المدير والمحاسب",
+        staffLoginSubtitle = "مخصص للأشخاص الذين تم تعريفهم كمدير أو محاسب.",
+        personalLoginModeLabel = "لديك حساب؟ تسجيل الدخول",
+        backToRegisterModeLabel = "إنشاء حساب جديد",
+        usernameExistsError = "اسم المستخدم مسجل مسبقاً، اختر اسماً آخر.",
+        workspaceNameOptionalLabel = "اسم العمل / المكتب (اختياري)"
     )
 
     private fun urdu() = AppStrings(
@@ -1134,7 +1178,18 @@ object Localization {
         senderUnfilledAccountsTitle = "نامکمل اکاؤنٹس برائے",
         txLinkedPnlNote = "درج شدہ لین دین اور بلوں سے منسلک",
         transactionsCountLabel = "لین دین",
-        createWorkspaceAdminLabel = "ایڈمن"
+        createWorkspaceAdminLabel = "ایڈمن",
+        authSectionCreateAccount = "نیا اکاؤنٹ",
+        authSectionStaffPortal = "ایڈمن اور اکاؤنٹنٹ",
+        registerAccountTitle = "نیا اکاؤنٹ بنائیں",
+        registerAccountSubtitle = "کوئی بھی اپنا علیحدہ اکاؤنٹ بنا سکتا ہے (بغیر ای میل یا فون نمبر)۔",
+        createAccountButton = "اکاؤنٹ بنائیں",
+        staffLoginTitle = "ایڈمن اور اکاؤنٹنٹ لاگ ان",
+        staffLoginSubtitle = "ان افراد کے لیے جنہیں ایڈمن یا اکاؤنٹنٹ کے طور پر شامل کیا گیا ہے۔",
+        personalLoginModeLabel = "پہلے سے اکاؤنٹ ہے؟ لاگ ان",
+        backToRegisterModeLabel = "نیا اکاؤنٹ بنائیں",
+        usernameExistsError = "یہ صارف نام پہلے سے موجود ہے، کوئی دوسرا نام منتخب کریں۔",
+        workspaceNameOptionalLabel = "کاروبار / دفتر کا نام (اختیاری)"
     )
 
     private fun turkish() = AppStrings(
@@ -1353,7 +1408,18 @@ object Localization {
         senderUnfilledAccountsTitle = "Tamamlanmamış Hesaplar:",
         txLinkedPnlNote = "Kayıtlı işlemler ve faturalarla bağlantılı",
         transactionsCountLabel = "işlem",
-        createWorkspaceAdminLabel = "Yönetici"
+        createWorkspaceAdminLabel = "Yönetici",
+        authSectionCreateAccount = "Yeni Hesap",
+        authSectionStaffPortal = "Yönetici & Muhasebeci",
+        registerAccountTitle = "Yeni Hesap Oluştur",
+        registerAccountSubtitle = "Herkes e-posta veya telefon olmadan kendi bağımsız hesabını oluşturabilir.",
+        createAccountButton = "Hesap Oluştur",
+        staffLoginTitle = "Yönetici ve Muhasebeci Girişi",
+        staffLoginSubtitle = "Yönetici veya muhasebeci olarak tanımlanan kullanıcılar içindir.",
+        personalLoginModeLabel = "Hesabınız var mı? Giriş Yap",
+        backToRegisterModeLabel = "Yeni Hesap Oluştur",
+        usernameExistsError = "Bu kullanıcı adı zaten alınmış, başka bir ad seçin.",
+        workspaceNameOptionalLabel = "İşletme / Ofis Adı (İsteğe bağlı)"
     )
 
     private fun dari() = AppStrings(
@@ -1572,6 +1638,17 @@ object Localization {
         senderUnfilledAccountsTitle = "حساب‌های تکمیل‌نشده",
         txLinkedPnlNote = "متصل به معاملات و بل‌های ثبت‌شده",
         transactionsCountLabel = "معامله",
-        createWorkspaceAdminLabel = "ادمین"
+        createWorkspaceAdminLabel = "ادمین",
+        authSectionCreateAccount = "حساب نو",
+        authSectionStaffPortal = "ادمین و حسابدار",
+        registerAccountTitle = "ساخت حساب نو",
+        registerAccountSubtitle = "هر کس می‌تواند حساب مستقل خود را بسازد (بدون ایمیل و شماره).",
+        createAccountButton = "ساختن حساب",
+        staffLoginTitle = "ورود ادمین و حسابدار",
+        staffLoginSubtitle = "مخصوص کسانی که به عنوان ادمین یا حسابدار معرفی شده‌اند.",
+        personalLoginModeLabel = "حساب دارید؟ داخل شدن",
+        backToRegisterModeLabel = "ساخت حساب نو",
+        usernameExistsError = "این نام کاربری قبلاً ثبت شده است، نام دیگری انتخاب کنید.",
+        workspaceNameOptionalLabel = "نام کاروبار / دفتر (اختیاری)"
     )
 }
