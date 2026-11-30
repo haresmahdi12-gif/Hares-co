@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Hares-co</string>
+    <string name="brand_title">Hares-co</string>
+    <string name="brand_subtitle">دەفتەری ژمێریاری و قەرزی زیرەک</string>
+    <string name="nav_dashboard">پوختە</string>
+    <string name="nav_accounts">هەژمارەکان</string>
+    <string name="nav_transactions">مامەڵەکان</string>
+    <string name="nav_reports">ڕاپۆرت و هەناردە</string>
+    <string name="status_online_synced">سەرهێڵ • هاوکاتکراوە</string>
+    <string name="status_syncing">هاوکات دەکرێتەوە…</string>
+    <string name="status_offline">ئۆفلاین • خۆکارانە هەڵدەگیرێت</string>
+    <string name="status_cached">کاشی ئۆفلاین</string>
+    <string name="sign_in_with_google">چوونەژوورەوە بە Google</string>
+    <string name="sign_out">چوونەدەرەوە</string>
+    <string name="action_add_account">هەژماری نوێ</string>
+    <string name="action_add_transaction">تۆماری نوێ</string>
+    <string name="action_export_pdf">دروستکردنی PDF</string>
+    <string name="action_export_excel">دروستکردنی Excel</string>
+    <string name="currency_iqd">دینار (IQD)</string>
+    <string name="currency_usd">دۆلار (USD)</string>
+    <string name="error_generic">هەڵەیەک ڕوویدا، تکایە دووبارە هەوڵبدەرەوە.</string>
+</resources>

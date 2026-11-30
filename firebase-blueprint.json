@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "LedgerAccount": {
+      "title": "LedgerAccount",
+      "description": "A customer, supplier, or partner ledger account with running debit/credit totals and optional prior balance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "category": { "type": "string", "enum": ["CUSTOMER", "SUPPLIER", "PARTNER", "OTHER"] },
+        "currency": { "type": "string" },
+        "note": { "type": "string" },
+        "priorBalance": { "type": "number" },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "transactionCount": { "type": "integer" },
+        "archived": { "type": "boolean" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "phone", "accountNumber", "category", "currency",
+        "note", "totalDebit", "totalCredit", "transactionCount", "archived",
+        "updatedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "BankAccountCard": {
+      "title": "BankAccountCard",
+      "description": "A registered bank account card with uploaded photo, card holder name, sender person, target deposit amount, and registration date.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "senderAccountId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "cardHolderName": { "type": "string" },
+        "cardNumber": { "type": "string" },
+        "bankName": { "type": "string" },
+        "requiredAmount": { "type": "number" },
+        "currency": { "type": "string" },
+        "note": { "type": "string" },
+        "registrationDateMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "senderAccountId", "senderName", "cardHolderName",
+        "cardNumber", "bankName", "requiredAmount", "currency", "note",
+        "registrationDateMillis", "updatedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "An individual debit or credit entry belonging to a LedgerAccount, categorized as GOODS or CURRENCY.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "accountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEBIT", "CREDIT"] },
+        "txCategory": { "type": "string", "enum": ["GOODS", "CURRENCY"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "note": { "type": "string" },
+        "entryDateMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "goodsName": { "type": "string" },
+        "goodsUnit": { "type": "string", "enum": ["", "PIECE", "KILO"] },
+        "goodsQuantity": { "type": "number" },
+        "goodsUnitPrice": { "type": "number" },
+        "fxGroupId": { "type": "string" },
+        "fxCounterCurrency": { "type": "string" },
+        "fxRate": { "type": "number" },
+        "fxCounterAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "accountId", "accountName", "type", "amount",
+        "currency", "note", "entryDateMillis", "updatedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "LedgerVoucher": {
+      "title": "LedgerVoucher",
+      "description": "A receipt/voucher slip record linking depositor person and registered bank account card.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "accountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "depositorAccountId": { "type": "string" },
+        "depositorName": { "type": "string" },
+        "bankCardId": { "type": "string" },
+        "cardHolderName": { "type": "string" },
+        "bankTag": { "type": "string" },
+        "receiptCode": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "currency": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEW", "APPROVED", "COMPLETED"] },
+        "note": { "type": "string" },
+        "entryDateMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "accountId", "accountName", "depositorName", "bankTag",
+        "receiptCode", "totalAmount", "paidAmount", "currency", "status",
+        "note", "entryDateMillis", "updatedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "LedgerInvoice": {
+      "title": "LedgerInvoice",
+      "description": "An itemized sale or purchase invoice with line items, discount, total, paid, and remaining amounts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "accountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "invoiceType": { "type": "string", "enum": ["SALE", "PURCHASE"] },
+        "itemsJson": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "currency": { "type": "string" },
+        "note": { "type": "string" },
+        "entryDateMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "invoiceNumber", "accountId", "accountName", "invoiceType",
+        "itemsJson", "subtotal", "discount", "totalAmount", "paidAmount",
+        "currency", "note", "entryDateMillis", "updatedAtMillis", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/LedgerAccount" },
+      "description": "Synced customer and supplier ledger accounts."
+    },
+    "/users/{userId}/bank_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/BankAccountCard" },
+      "description": "Synced registered bank account cards."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Synced debit and credit ledger transactions."
+    },
+    "/users/{userId}/vouchers/{voucherId}": {
+      "schema": { "$ref": "#/entities/LedgerVoucher" },
+      "description": "Synced voucher and receipt records."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/LedgerInvoice" },
+      "description": "Synced itemized sale and purchase invoices."
+    }
+  }
+}

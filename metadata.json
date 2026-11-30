@@ -1,0 +1,6 @@
+{
+  "name": "Hares-co",
+  "description": "Offline-first Kurdish accounting and debt ledger app (Qalam Par style) with automatic cloud sync, PDF, and Excel export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

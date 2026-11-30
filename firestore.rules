@@ -1,0 +1,361 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCurrency(currency) {
+      return currency is string && currency in [
+        'USD', 'IRR', 'CNY', 'IQD', 'AED', 'USDT',
+        'EUR', 'TRY', 'GBP', 'SAR', 'PKR', 'AFN',
+        'KWD', 'QAR', 'JOD', 'CAD', 'AUD', 'CHF',
+        'RUB', 'INR', 'JPY'
+      ];
+    }
+
+    function isValidCategory(category) {
+      return category is string && category in ['CUSTOMER', 'SUPPLIER', 'PARTNER', 'OTHER'];
+    }
+
+    function isValidTransactionType(txType) {
+      return txType is string && txType in ['DEBIT', 'CREDIT'];
+    }
+
+    function isValidTransactionCategory(txCat) {
+      return txCat is string && txCat in ['GOODS', 'CURRENCY'];
+    }
+
+    function isValidVoucherStatus(status) {
+      return status is string && status in ['NEW', 'APPROVED', 'COMPLETED'];
+    }
+
+    function isValidInvoiceType(invType) {
+      return invType is string && invType in ['SALE', 'PURCHASE'];
+    }
+
+    function isValidWorkspaceId(wsId) {
+      return wsId is string && wsId.size() >= 1 && wsId.size() <= 128 && wsId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLedgerAccount(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('workspaceId' in data) || isValidWorkspaceId(data.workspaceId)) &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.phone is string &&
+             data.phone.size() <= 30 &&
+             data.accountNumber is string &&
+             data.accountNumber.size() <= 40 &&
+             isValidCategory(data.category) &&
+             isValidCurrency(data.currency) &&
+             data.note is string &&
+             data.note.size() <= 250 &&
+             (!('priorBalance' in data) || (data.priorBalance is number && data.priorBalance >= -1000000000000000 && data.priorBalance <= 1000000000000000)) &&
+             data.totalDebit is number &&
+             data.totalDebit >= -0.01 &&
+             data.totalDebit <= 1000000000000000 &&
+             data.totalCredit is number &&
+             data.totalCredit >= -0.01 &&
+             data.totalCredit <= 1000000000000000 &&
+             data.transactionCount is int &&
+             data.transactionCount >= 0 &&
+             data.transactionCount <= 1000000 &&
+             data.archived is bool &&
+             data.updatedAtMillis is int &&
+             data.updatedAtMillis > 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidBankAccountCard(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('workspaceId' in data) || isValidWorkspaceId(data.workspaceId)) &&
+             isValidId(data.senderAccountId) &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 80 &&
+             data.cardHolderName is string &&
+             data.cardHolderName.size() >= 1 &&
+             data.cardHolderName.size() <= 80 &&
+             data.cardNumber is string &&
+             data.cardNumber.size() <= 40 &&
+             data.bankName is string &&
+             data.bankName.size() <= 40 &&
+             data.requiredAmount is number &&
+             data.requiredAmount >= 0 &&
+             data.requiredAmount <= 1000000000000000 &&
+             isValidCurrency(data.currency) &&
+             data.note is string &&
+             data.note.size() <= 300 &&
+             data.registrationDateMillis is int &&
+             data.registrationDateMillis > 0 &&
+             data.updatedAtMillis is int &&
+             data.updatedAtMillis > 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLedgerTransaction(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('workspaceId' in data) || isValidWorkspaceId(data.workspaceId)) &&
+             isValidId(data.accountId) &&
+             data.accountName is string &&
+             data.accountName.size() >= 1 &&
+             data.accountName.size() <= 80 &&
+             isValidTransactionType(data.type) &&
+             (!('txCategory' in data) || isValidTransactionCategory(data.txCategory)) &&
+             data.amount is number &&
+             data.amount > 0 &&
+             data.amount <= 1000000000000000 &&
+             isValidCurrency(data.currency) &&
+             data.note is string &&
+             data.note.size() <= 300 &&
+             data.entryDateMillis is int &&
+             data.entryDateMillis > 0 &&
+             data.updatedAtMillis is int &&
+             data.updatedAtMillis > 0 &&
+             (!('goodsName' in data) || (data.goodsName is string && data.goodsName.size() <= 100)) &&
+             (!('goodsUnit' in data) || (data.goodsUnit is string && data.goodsUnit in ['', 'PIECE', 'KILO'])) &&
+             (!('goodsQuantity' in data) || (data.goodsQuantity is number && data.goodsQuantity >= 0 && data.goodsQuantity <= 1000000000000)) &&
+             (!('goodsUnitPrice' in data) || (data.goodsUnitPrice is number && data.goodsUnitPrice >= 0 && data.goodsUnitPrice <= 1000000000000000)) &&
+             (!('fxGroupId' in data) || (data.fxGroupId is string && data.fxGroupId.size() <= 128)) &&
+             (!('fxCounterCurrency' in data) || (data.fxCounterCurrency is string && (data.fxCounterCurrency == '' || isValidCurrency(data.fxCounterCurrency)))) &&
+             (!('fxRate' in data) || (data.fxRate is number && data.fxRate >= 0 && data.fxRate <= 1000000000000)) &&
+             (!('fxCounterAmount' in data) || (data.fxCounterAmount is number && data.fxCounterAmount >= 0 && data.fxCounterAmount <= 1000000000000000)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLedgerVoucher(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('workspaceId' in data) || isValidWorkspaceId(data.workspaceId)) &&
+             isValidId(data.accountId) &&
+             data.accountName is string &&
+             data.accountName.size() >= 1 &&
+             data.accountName.size() <= 80 &&
+             (!('depositorAccountId' in data) || (data.depositorAccountId is string && data.depositorAccountId.size() <= 128)) &&
+             data.depositorName is string &&
+             data.depositorName.size() <= 80 &&
+             (!('bankCardId' in data) || (data.bankCardId is string && data.bankCardId.size() <= 128)) &&
+             (!('cardHolderName' in data) || (data.cardHolderName is string && data.cardHolderName.size() <= 80)) &&
+             data.bankTag is string &&
+             data.bankTag.size() <= 40 &&
+             data.receiptCode is string &&
+             data.receiptCode.size() <= 60 &&
+             data.totalAmount is number &&
+             data.totalAmount > 0 &&
+             data.totalAmount <= 1000000000000000 &&
+             data.paidAmount is number &&
+             data.paidAmount >= 0 &&
+             data.paidAmount <= 1000000000000000 &&
+             isValidCurrency(data.currency) &&
+             isValidVoucherStatus(data.status) &&
+             data.note is string &&
+             data.note.size() <= 300 &&
+             data.entryDateMillis is int &&
+             data.entryDateMillis > 0 &&
+             data.updatedAtMillis is int &&
+             data.updatedAtMillis > 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLedgerInvoice(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('workspaceId' in data) || isValidWorkspaceId(data.workspaceId)) &&
+             data.invoiceNumber is string &&
+             data.invoiceNumber.size() <= 40 &&
+             isValidId(data.accountId) &&
+             data.accountName is string &&
+             data.accountName.size() >= 1 &&
+             data.accountName.size() <= 80 &&
+             isValidInvoiceType(data.invoiceType) &&
+             data.itemsJson is string &&
+             data.itemsJson.size() <= 16000 &&
+             data.subtotal is number &&
+             data.subtotal >= 0 &&
+             data.subtotal <= 1000000000000000 &&
+             data.discount is number &&
+             data.discount >= 0 &&
+             data.discount <= 1000000000000000 &&
+             data.totalAmount is number &&
+             data.totalAmount > 0 &&
+             data.totalAmount <= 1000000000000000 &&
+             data.paidAmount is number &&
+             data.paidAmount >= 0 &&
+             data.paidAmount <= 1000000000000000 &&
+             isValidCurrency(data.currency) &&
+             data.note is string &&
+             data.note.size() <= 300 &&
+             data.entryDateMillis is int &&
+             data.entryDateMillis > 0 &&
+             data.updatedAtMillis is int &&
+             data.updatedAtMillis > 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/accounts/{accountId} {
+      allow get: if isOwner(userId) && isValidId(accountId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'phone', 'accountNumber', 'category', 'currency',
+                         'note', 'totalDebit', 'totalCredit', 'transactionCount',
+                         'archived', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'workspaceId', 'name', 'phone', 'accountNumber', 'category', 'currency',
+                         'note', 'priorBalance', 'totalDebit', 'totalCredit', 'transactionCount',
+                         'archived', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLedgerAccount(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       isValidLedgerAccount(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(accountId);
+    }
+
+    match /users/{userId}/bank_cards/{cardId} {
+      allow get: if isOwner(userId) && isValidId(cardId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(cardId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'senderAccountId', 'senderName', 'cardHolderName',
+                         'cardNumber', 'bankName', 'requiredAmount', 'currency', 'note',
+                         'registrationDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'workspaceId', 'senderAccountId', 'senderName', 'cardHolderName',
+                         'cardNumber', 'bankName', 'requiredAmount', 'currency', 'note',
+                         'registrationDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBankAccountCard(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(cardId) &&
+                       isValidBankAccountCard(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(cardId);
+    }
+
+    match /users/{userId}/transactions/{transactionId} {
+      allow get: if isOwner(userId) && isValidId(transactionId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(transactionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'accountId', 'accountName', 'type', 'amount',
+                         'currency', 'note', 'entryDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'workspaceId', 'accountId', 'accountName', 'type', 'txCategory', 'amount',
+                         'currency', 'note', 'entryDateMillis', 'updatedAtMillis',
+                         'goodsName', 'goodsUnit', 'goodsQuantity', 'goodsUnitPrice',
+                         'fxGroupId', 'fxCounterCurrency', 'fxRate', 'fxCounterAmount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLedgerTransaction(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(transactionId) &&
+                       isValidLedgerTransaction(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().accountId == existing().accountId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(transactionId);
+    }
+
+    match /users/{userId}/vouchers/{voucherId} {
+      allow get: if isOwner(userId) && isValidId(voucherId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(voucherId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'accountId', 'accountName', 'depositorName', 'bankTag',
+                         'receiptCode', 'totalAmount', 'paidAmount', 'currency', 'status',
+                         'note', 'entryDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'workspaceId', 'accountId', 'accountName', 'depositorAccountId', 'depositorName',
+                         'bankCardId', 'cardHolderName', 'bankTag',
+                         'receiptCode', 'totalAmount', 'paidAmount', 'currency', 'status',
+                         'note', 'entryDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLedgerVoucher(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(voucherId) &&
+                       isValidLedgerVoucher(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(voucherId);
+    }
+
+    match /users/{userId}/invoices/{invoiceId} {
+      allow get: if isOwner(userId) && isValidId(invoiceId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(invoiceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'invoiceNumber', 'accountId', 'accountName', 'invoiceType',
+                         'itemsJson', 'subtotal', 'discount', 'totalAmount', 'paidAmount',
+                         'currency', 'note', 'entryDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'workspaceId', 'invoiceNumber', 'accountId', 'accountName', 'invoiceType',
+                         'itemsJson', 'subtotal', 'discount', 'totalAmount', 'paidAmount',
+                         'currency', 'note', 'entryDateMillis', 'updatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLedgerInvoice(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(invoiceId) &&
+                       isValidLedgerInvoice(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(invoiceId);
+    }
+  }
+}
